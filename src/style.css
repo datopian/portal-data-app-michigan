@@ -1,0 +1,9 @@
+@import url("observablehq:default.css");
+
+:root {
+  --theme-background: #ffffff;
+  --theme-foreground: #313131;
+  --theme-foreground-focus: #1e7886;
+  --theme-background-alt: #f4f8f9;
+  --theme-foreground-alt: #313131;
+}
