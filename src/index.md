@@ -2,6 +2,29 @@
 toc: false
 ---
 
+```js
+
+import {csv} from "npm:d3"
+import {timeParse} from "npm:d3-time-format"
+import {format} from "npm:d3-format"
+import * as Plot from "npm:@observablehq/plot"
+
+const parse = timeParse("%b-%y")
+const yFormatSi = format(".2s")
+
+const laborForceData = await csv("https://blob.datopian.com/resources/425a96ec-b592-4b73-822d-b6e2a833262c/Labor_Force_20250910-HZiBY1.csv", d => ({
+  Date: parse(d.Date),
+  Labor_Force_MI: +d.Labor_Force_MI
+}))
+
+const payrollJobs = await csv("https://blob.datopian.com/resources/08ce5907-b487-4b46-85f5-dbb4a2958c5c/Payroll_Jobs_20250910-WpL9A0.csv", d => ({
+  Date: parse(d.Date),
+  Payroll_Jobs_MI: +d.Payroll_Jobs_MI,
+  Payroll_Jobs_US: +d.Payroll_Jobs_US,
+}))
+
+```
+
 <div class="hero">
     <div style="display: flex; gap: 20px; align-items: center;">
         <div>
@@ -18,32 +41,43 @@ toc: false
 </div>
 
 <div class="grid grid-cols-2" style="grid-auto-rows: 504px;">
-  <div class="card">${
-    resize((width) => Plot.plot({
-      title: "Your awesomeness over time 🚀",
-      subtitle: "Up and to the right!",
-      width,
-      y: {grid: true, label: "Awesomeness"},
-      marks: [
-        Plot.ruleY([0]),
-        Plot.lineY(aapl, {x: "Date", y: "Close", tip: true})
-      ]
-    }))
-  }</div>
-  <div class="card">${
-    resize((width) => Plot.plot({
-      title: "How big are penguins, anyway? 🐧",
-      width,
-      grid: true,
-      x: {label: "Body mass (g)"},
-      y: {label: "Flipper length (mm)"},
-      color: {legend: true},
-      marks: [
-        Plot.linearRegressionY(penguins, {x: "body_mass_g", y: "flipper_length_mm", stroke: "species"}),
-        Plot.dot(penguins, {x: "body_mass_g", y: "flipper_length_mm", stroke: "species", tip: true})
-      ]
-    }))
-  }</div>
+  <div class="card">
+    ${resize((width) => { 
+        return Plot.plot({
+          width,
+          title: "Labor Force Over Time",
+          subtitle: "Source: https://michigan.portaljs.com/@michigan/labor-force",
+          y: {label: "Labor Force (MI)", tickFormat: yFormatSi, grid: true},
+          marks: [
+            Plot.lineY(laborForceData, {
+              x: "Date",
+              y: "Labor_Force_MI",
+              tip: true,
+              title: d => `${d.Date.toLocaleDateString("en-US", {month: "short", year: "numeric"})}: ${d.Labor_Force_MI}`
+            })
+          ]
+        })
+    })}
+  </div>
+
+<div class="card">
+    ${resize((width) => { 
+        return Plot.plot({
+          width,
+          title: "Payroll Jobs",
+          subtitle: "Source: https://michigan.portaljs.com/@michigan/payroll-jobs",
+          y: {label: "Payroll Jobs (MI)", tickFormat: yFormatSi, grid: true},
+          marks: [
+            Plot.lineY(payrollJobs, {
+              x: "Date",
+              y: "Payroll_Jobs_MI",
+              tip: true,
+              title: d => `${d.Date.toLocaleDateString("en-US", {month: "short", year: "numeric"})}: ${d.Payroll_Jobs_MI}`
+            })
+          ]
+        })
+    })}
+  </div>
 </div>
 
 <style>
